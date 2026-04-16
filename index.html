@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 08: Mouse LERP Practice (Simple)</title>
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --dark: #1e293b;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #f8fafc;
+            color: #1e293b;
+            font-family: system-ui, -apple-system, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+
+        h2 { margin-bottom: 20px; }
+
+        #canvas-container {
+            position: relative;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        canvas {
+            background: white;
+            border: 2px solid #e2e8f0;
+            display: block;
+        }
+
+        .hint {
+            margin-top: 15px;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Mouse LERP Practice</h2>
+    
+    <div id="canvas-container">
+        <canvas id="lerpCanvas" width="800" height="500"></canvas>
+    </div>
+
+    <p class="hint">The circle will follow your mouse only while inside the box.</p>
+
+    <script>
+        const canvas = document.getElementById("lerpCanvas");
+        const ctx = canvas.getContext("2d");
+
+        // Interaction Area Bounds
+        const BOX = {
+            x: 100,
+            y: 50,
+            width: 600,
+            height: 400
+        };
+
+        let mouseX = 400;
+        let mouseY = 250;
+        let circleX = 400;
+        let circleY = 250;
+        const lerpFactor = 0.05;
+
+        canvas.addEventListener("mousemove", (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const mx = e.clientX - rect.left;
+            const my = e.clientY - rect.top;
+
+            // Constrain tracking to the box
+            if (mx >= BOX.x && mx <= BOX.x + BOX.width &&
+                my >= BOX.y && my <= BOX.y + BOX.height) {
+                mouseX = mx;
+                mouseY = my;
+            }
+        });
+
+        function lerp(start, end, t) {
+            return start + (end - start) * t;
+        }
+
+        function animate() {
+            // Smooth movement calculation
+            circleX = lerp(circleX, mouseX, lerpFactor);
+            circleY = lerp(circleY, mouseY, lerpFactor);
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw the Bounding Box
+            ctx.strokeStyle = "#cbd5e1";
+            ctx.setLineDash([5, 5]);
+            ctx.strokeRect(BOX.x, BOX.y, BOX.width, BOX.height);
+            ctx.setLineDash([]);
+
+            // Draw the Follower Circle
+            ctx.beginPath();
+            ctx.arc(circleX, circleY, 20, 0, Math.PI * 2);
+            ctx.fillStyle = "#3b82f6";
+            ctx.fill();
+            ctx.strokeStyle = "#2563eb";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+</body>
+</html>
